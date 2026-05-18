@@ -63,11 +63,34 @@ function computeSpan(rng: () => number, key: SizeKey, maxSpan: number) {
   return Math.max(def.min, Math.min(maxSpan, def.base + offset));
 }
 
-type Tile = { span: number; size: SizeKey };
+type Tile = { span: number; size: SizeKey; projectIdx: number };
 
-function buildRows(seed: number): Tile[][] {
+function buildRows(seed: number, projectCount: number): Tile[][] {
   const rng = mulberry32(seed);
+  // Shuffle a project pool once per row so we don't pick the same id twice
+  // before we've cycled through every project. With ~5 tiles/row × 4 rows = ~20
+  // tiles and 10 projects, each project should show up ~2x but never adjacent.
+  const makePool = () => {
+    const idx = Array.from({ length: projectCount }, (_, i) => i);
+    // Fisher-Yates shuffle with the seeded RNG
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    return idx;
+  };
+
   const rows: Tile[][] = [];
+  let pool: number[] = [];
+  let poolCursor = 0;
+  const nextProjectIdx = () => {
+    if (poolCursor >= pool.length) {
+      pool = makePool();
+      poolCursor = 0;
+    }
+    return pool[poolCursor++];
+  };
+
   for (let r = 0; r < ROW_COUNT; r++) {
     const tiles: Tile[] = [];
     let used = 0;
@@ -81,7 +104,7 @@ function buildRows(seed: number): Tile[][] {
       }
       const size = pickSize(rng, remaining);
       const span = computeSpan(rng, size, remaining);
-      tiles.push({ span, size });
+      tiles.push({ span, size, projectIdx: nextProjectIdx() });
       used += span;
     }
     rows.push(tiles);
@@ -97,10 +120,14 @@ export default function Hero({ projects }: Props) {
   const titleRef = useRef<HTMLHeadingElement | null>(null);
   const hasEnteredRef = useRef(false);
 
-  const [tileRows, setTileRows] = useState<Tile[][]>(() => buildRows(INITIAL_SEED));
+  const [tileRows, setTileRows] = useState<Tile[][]>(() =>
+    buildRows(INITIAL_SEED, projects.length),
+  );
   useEffect(() => {
-    setTileRows(buildRows((Math.random() * 0xffffffff) >>> 0));
-  }, []);
+    setTileRows(
+      buildRows((Math.random() * 0xffffffff) >>> 0, projects.length),
+    );
+  }, [projects.length]);
 
   const mx = useMotionValue(FAR_OFF);
   const my = useMotionValue(FAR_OFF);
@@ -145,30 +172,25 @@ export default function Hero({ projects }: Props) {
     >
       <div className="absolute inset-0">
         <div className="grid h-full w-full grid-rows-4 gap-4 px-10">
-          {tileRows.map((row, ri) => {
-            let acc = 0;
-            return (
-              <div
-                key={ri}
-                className="grid grid-cols-[repeat(60,minmax(0,1fr))] gap-4"
-              >
-                {row.map((tile, ti) => {
-                  const projectIdx = (acc + ri * 31) % projects.length;
-                  acc += 1;
-                  return (
-                    <div
-                      key={ti}
-                      className="relative overflow-hidden rounded-3xl bg-bg-soft"
-                      style={{ gridColumn: `span ${tile.span}` }}
-                    >
-                      <VideoLoop src={projects[projectIdx].video_loop} />
-                      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
+          {tileRows.map((row, ri) => (
+            <div
+              key={ri}
+              className="grid grid-cols-[repeat(60,minmax(0,1fr))] gap-4"
+            >
+              {row.map((tile, ti) => (
+                <div
+                  key={ti}
+                  className="relative overflow-hidden rounded-3xl bg-bg-soft"
+                  style={{ gridColumn: `span ${tile.span}` }}
+                >
+                  <VideoLoop
+                    src={projects[tile.projectIdx % projects.length].video_loop}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 

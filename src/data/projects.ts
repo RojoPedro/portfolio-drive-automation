@@ -160,12 +160,16 @@ function normalize(raw: RawProject): Project {
     raw.video_portrait ??
     raw.cover ??
     "";
+  // Prefer video for the BestStuff thumbnail (so the card animates by default)
+  // and for the section's super-blurred backdrop. Only fall back to the static
+  // `cover` image when no video is available — or set `hover_asset` explicitly
+  // in data.json to override.
   const hover_asset =
     raw.hover_asset ??
-    raw.cover ??
     raw.video_landscape ??
     raw.video_square ??
     raw.video_portrait ??
+    raw.cover ??
     "";
   return {
     id: raw.id,
