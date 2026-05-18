@@ -1,3 +1,5 @@
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 import type { Project } from "@/types/project";
 
 const SAMPLE_VIDEOS = [
@@ -10,9 +12,10 @@ const SAMPLE_VIDEOS = [
 let _vIndex = 0;
 const v = (_name: string) => SAMPLE_VIDEOS[_vIndex++ % SAMPLE_VIDEOS.length];
 
-const PROJECTS: Project[] = [
+// ── Placeholders (used until a real /public/projects/<id>/data.json exists) ──
+const MOCK_PROJECTS: Project[] = [
   {
-    id: "aurora-sketch",
+    id: "grandeschermo",
     titolo: "Grandeschermo",
     is_top_3: true,
     descrizione_breve: "Tool di sketching collaborativo in tempo reale.",
@@ -23,7 +26,7 @@ const PROJECTS: Project[] = [
     hover_asset: v("BigBuckBunny"),
   },
   {
-    id: "pulse-studio",
+    id: "ai-aircraft",
     titolo: "AI Aircraft",
     is_top_3: true,
     descrizione_breve: "Sequencer audio nel browser per producer indie.",
@@ -34,7 +37,7 @@ const PROJECTS: Project[] = [
     hover_asset: v("ElephantsDream"),
   },
   {
-    id: "drift-atlas",
+    id: "sandy",
     titolo: "Sandy",
     is_top_3: true,
     descrizione_breve: "Mappa interattiva per veri esploratori.",
@@ -119,9 +122,82 @@ const PROJECTS: Project[] = [
   },
 ];
 
+// ── Filesystem loader: reads /public/projects/<id>/data.json ────────────────
+const PROJECTS_DIR = path.join(process.cwd(), "public", "projects");
+
+type RawProject = Partial<Project> & { id: string; titolo: string };
+
+async function loadFromFilesystem(): Promise<RawProject[]> {
+  try {
+    const entries = await readdir(PROJECTS_DIR, { withFileTypes: true });
+    const folders = entries
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
+
+    const out: RawProject[] = [];
+    for (const folder of folders) {
+      const dataPath = path.join(PROJECTS_DIR, folder, "data.json");
+      try {
+        const raw = await readFile(dataPath, "utf-8");
+        const parsed = JSON.parse(raw) as RawProject;
+        if (!parsed.id || !parsed.titolo) continue;
+        out.push(parsed);
+      } catch {
+        // No data.json in this folder, or invalid JSON — skip silently.
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+function normalize(raw: RawProject): Project {
+  const video_loop =
+    raw.video_loop ??
+    raw.video_landscape ??
+    raw.video_square ??
+    raw.video_portrait ??
+    raw.cover ??
+    "";
+  const hover_asset =
+    raw.hover_asset ??
+    raw.cover ??
+    raw.video_landscape ??
+    raw.video_square ??
+    raw.video_portrait ??
+    "";
+  return {
+    id: raw.id,
+    titolo: raw.titolo,
+    is_top_3: raw.is_top_3 ?? false,
+    descrizione_breve: raw.descrizione_breve ?? "",
+    descrizione_dettagliata: raw.descrizione_dettagliata ?? "",
+    link_prova: raw.link_prova,
+    cover: raw.cover,
+    video_landscape: raw.video_landscape,
+    video_portrait: raw.video_portrait,
+    video_square: raw.video_square,
+    stack: raw.stack,
+    gallery: raw.gallery,
+    video_loop,
+    hover_asset,
+  };
+}
+
 export async function getProjects(): Promise<Project[]> {
-  await new Promise((r) => setTimeout(r, 0));
-  return PROJECTS;
+  const fsProjects = await loadFromFilesystem();
+  const fsById = new Map(fsProjects.map((p) => [p.id, p]));
+
+  // Real FS entries override mocks by id; preserves the original mock order.
+  const merged: RawProject[] = MOCK_PROJECTS.map((m) => fsById.get(m.id) ?? m);
+
+  // Append any FS-only project not present in the mock list.
+  for (const p of fsProjects) {
+    if (!MOCK_PROJECTS.some((m) => m.id === p.id)) merged.push(p);
+  }
+
+  return merged.map(normalize);
 }
 
 export async function getTopProjects(): Promise<Project[]> {

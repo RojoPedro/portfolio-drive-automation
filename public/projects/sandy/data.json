@@ -1,0 +1,12 @@
+{
+  "id": "sandy",
+  "titolo": "Sandy",
+  "is_top_3": true,
+  "descrizione_breve": "Mappa interattiva per veri esploratori.",
+  "descrizione_dettagliata": "Sandy trasforma cammini casuali in storie. Tracciamento GPS, suggerimenti generativi di percorsi e una galleria condivisa di derive urbane. Stack mobile-first con sync offline e world map vettoriale.",
+  "link_prova": "https://store.steampowered.com/app/4261550/Sandy/",
+  "cover": "/projects/sandy/cover.jpg",
+  "video_landscape": "/projects/sandy/landscape.mp4",
+  "stack": ["Unreal Engine", "C++", "ComfyUI"],
+  "gallery": []
+}

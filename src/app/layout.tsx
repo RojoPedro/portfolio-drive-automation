@@ -7,7 +7,6 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
 });
-
 export const metadata: Metadata = {
   title: "Pedro — Portfolio",
   description: "Where the next wave of building happens.",

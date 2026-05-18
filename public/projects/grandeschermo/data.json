@@ -1,0 +1,13 @@
+{
+    "id": "grandeschermo",
+    "titolo": "Grandeschermo",
+    "is_top_3": true,
+    "descrizione_breve": "Piattaforma di streaming gratuita.",
+    "descrizione_dettagliata": "Grandeschermo unisce il comfort di casa tua e l'esperienza delle migliori sale. Film, serie TV, nuove uscite e molto altro. Per godersi l'esperienza al meglio sono suggeriti snack e un'ottima compagnia. Ora mettete i telefoni in silenzioso e... buona visione!",
+    "link_prova": "https://grandeschermo.vercel.app/",
+    "cover": "/projects/grandeschermo/cover.jpg",
+    "video_landscape": "/projects/grandeschermo/landscape.mp4",
+    "stack": ["Next", "Tailwind", "UX / UI", "Typescript"],
+    "gallery": []
+  }
+  
