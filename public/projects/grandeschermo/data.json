@@ -8,6 +8,7 @@
     "cover": "/projects/grandeschermo/cover.jpg",
     "video_landscape": "/projects/grandeschermo/landscape.mp4",
     "stack": ["Next", "Tailwind", "UX / UI", "Typescript"],
-    "gallery": []
+    "gallery": [],
+    "hover_asset": "/projects/grandeschermo/cover.jpg"
   }
   
