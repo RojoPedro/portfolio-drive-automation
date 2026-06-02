@@ -46,7 +46,7 @@ export default function ProjectSideTab({ project, onClose }: Props) {
             className="fixed inset-y-0 right-0 z-50 flex h-full w-[90vw] flex-col bg-bg-soft sm:w-[85vw]"
           >
             <div className="relative h-[50vh] w-full overflow-hidden">
-              <VideoLoop src={project.video_loop} />
+              <VideoLoop src={project.video_loop} poster={project.cover} />
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-bg-soft/30 to-bg-soft" />
               <div className="absolute bottom-0 left-0 p-8 sm:p-12">
                 <p className="text-xs uppercase tracking-[0.3em] text-fg-muted">

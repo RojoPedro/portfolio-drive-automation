@@ -2,15 +2,27 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Project } from "@/types/project";
 
-const SAMPLE_VIDEOS = [
-  "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4",
-  "https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4",
-  "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_2MB.mp4",
-  "https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_2MB.mp4",
+// Local, deduplicated placeholder media. Using the 3 real project files instead
+// of third-party URLs means the browser fetches at most 3 clips + 3 covers,
+// caches them, and every Hero/carousel tile reuses them from cache — no
+// external latency, no 20-way bandwidth contention on a slow remote host.
+const LOCAL_MEDIA = [
+  {
+    video: "/projects/grandeschermo/landscape.mp4",
+    cover: "/projects/grandeschermo/cover.jpg",
+  },
+  {
+    video: "/projects/sandy/landscape.mp4",
+    cover: "/projects/sandy/cover.jpg",
+  },
+  {
+    video: "/projects/mangiamore/landscape.mp4",
+    cover: "/projects/mangiamore/cover.jpg",
+  },
 ];
 
 let _vIndex = 0;
-const v = (_name: string) => SAMPLE_VIDEOS[_vIndex++ % SAMPLE_VIDEOS.length];
+const v = (_name: string) => LOCAL_MEDIA[_vIndex++ % LOCAL_MEDIA.length].video;
 
 // ── Placeholders (used until a real /public/projects/<id>/data.json exists) ──
 const MOCK_PROJECTS: Project[] = [
@@ -110,6 +122,16 @@ const MOCK_PROJECTS: Project[] = [
     hover_asset: v("TearsOfSteel"),
   },
 ];
+
+// Point every placeholder at matched local media: a clip plus the cover that
+// doubles as its video poster. Real /public/projects/<id>/data.json entries
+// override these by id in getProjects().
+MOCK_PROJECTS.forEach((p, i) => {
+  const m = LOCAL_MEDIA[i % LOCAL_MEDIA.length];
+  p.video_loop = m.video;
+  p.hover_asset = m.video;
+  p.cover = m.cover;
+});
 
 // ── Filesystem loader: reads /public/projects/<id>/data.json ────────────────
 const PROJECTS_DIR = path.join(process.cwd(), "public", "projects");

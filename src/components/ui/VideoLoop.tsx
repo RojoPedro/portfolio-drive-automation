@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -17,6 +17,12 @@ export default function VideoLoop({
   pauseWhenOffscreen = true,
 }: Props) {
   const ref = useRef<HTMLVideoElement | null>(null);
+  const [ready, setReady] = useState(false);
+
+  // Reset the crossfade whenever the source changes (e.g. Hero re-rolls tiles).
+  useEffect(() => {
+    setReady(false);
+  }, [src]);
 
   useEffect(() => {
     if (!pauseWhenOffscreen) return;
@@ -40,16 +46,35 @@ export default function VideoLoop({
   }, [pauseWhenOffscreen]);
 
   return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      className={cn("h-full w-full object-cover", className)}
-    />
+    <div className="relative h-full w-full">
+      {poster && (
+        <img
+          src={poster}
+          alt=""
+          aria-hidden
+          className={cn(
+            "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out",
+            ready ? "opacity-0" : "opacity-100",
+            className,
+          )}
+        />
+      )}
+      <video
+        ref={ref}
+        src={src}
+        poster={poster}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onLoadedData={() => setReady(true)}
+        className={cn(
+          "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out",
+          ready ? "opacity-100" : "opacity-0",
+          className,
+        )}
+      />
+    </div>
   );
 }

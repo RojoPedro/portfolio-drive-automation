@@ -45,7 +45,7 @@ function Card({
       )}
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-bg-soft">
-        <VideoLoop src={project.video_loop} />
+        <VideoLoop src={project.video_loop} poster={project.cover} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
       </div>
       <p

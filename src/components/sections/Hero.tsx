@@ -177,18 +177,29 @@ export default function Hero({ projects }: Props) {
               key={ri}
               className="grid grid-cols-[repeat(60,minmax(0,1fr))] gap-4"
             >
-              {row.map((tile, ti) => (
-                <div
-                  key={ti}
-                  className="relative overflow-hidden rounded-3xl bg-bg-soft"
-                  style={{ gridColumn: `span ${tile.span}` }}
-                >
-                  <VideoLoop
-                    src={projects[tile.projectIdx % projects.length].video_loop}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
-                </div>
-              ))}
+              {row.map((tile, ti) => {
+                const project = projects[tile.projectIdx % projects.length];
+                return (
+                  <motion.div
+                    key={ti}
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{
+                      duration: 0.7,
+                      delay: Math.min((ri * 6 + ti) * 0.045, 0.9),
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="relative overflow-hidden rounded-3xl bg-bg-soft"
+                    style={{ gridColumn: `span ${tile.span}` }}
+                  >
+                    <VideoLoop
+                      src={project.video_loop}
+                      poster={project.cover}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
+                  </motion.div>
+                );
+              })}
             </div>
           ))}
         </div>
