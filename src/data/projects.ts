@@ -26,17 +26,6 @@ const MOCK_PROJECTS: Project[] = [
     hover_asset: v("BigBuckBunny"),
   },
   {
-    id: "ai-aircraft",
-    titolo: "AI Aircraft",
-    is_top_3: true,
-    descrizione_breve: "Sequencer audio nel browser per producer indie.",
-    descrizione_dettagliata:
-      "Pulse Studio è una DAW leggera che gira nel browser: step sequencer, libreria di sample integrata e export multi-formato. Audio processing via WebAudio + AudioWorklet per latenze sotto i 10ms.",
-    link_prova: "https://example.com/pulse",
-    video_loop: v("ElephantsDream"),
-    hover_asset: v("ElephantsDream"),
-  },
-  {
     id: "sandy",
     titolo: "Sandy",
     is_top_3: true,

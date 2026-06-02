@@ -24,6 +24,19 @@ export default function BestStuff({ topProjects }: Props) {
     ? sorted.findIndex((p) => p.id === active.id)
     : -1;
 
+  // Card → always the static cover image (fall back to a video frame only if a
+  // project has no cover at all). Backdrop → prefer a video, fall back to the
+  // cover image. MediaAsset renders <img> or <video> based on the extension,
+  // so the blurred backdrop works whether the source is a clip or a still.
+  const coverSrc = active?.cover ?? active?.video_loop ?? "";
+  const backdropSrc =
+    active?.video_landscape ??
+    active?.video_square ??
+    active?.video_portrait ??
+    active?.video_loop ??
+    active?.cover ??
+    "";
+
   return (
     <section className="relative isolate w-full overflow-hidden bg-bg px-6 py-32 sm:py-48">
       <AnimatePresence>
@@ -36,24 +49,17 @@ export default function BestStuff({ topProjects }: Props) {
             transition={{ duration: 0.6 }}
             className="pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <video
-              key={active.id}
-              ref={(el) => {
-                el?.play().catch(() => {});
-              }}
-              src={active.hover_asset}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="absolute left-1/2 top-1/2 h-[140%] w-[140%] -translate-x-1/2 -translate-y-1/2 object-cover"
-              style={{
-                filter: "blur(60px) saturate(1.7) brightness(1.25)",
-              }}
-            />
+            <div
+              className="absolute left-1/2 top-1/2 h-[140%] w-[140%] -translate-x-1/2 -translate-y-1/2"
+              style={{ filter: "blur(60px) saturate(1.7) brightness(1.25)" }}
+            >
+              <MediaAsset
+                key={active.id}
+                src={backdropSrc}
+                className="h-full w-full object-cover"
+              />
+            </div>
             <div className="absolute inset-0 bg-gradient-to-b from-bg via-transparent to-bg" />
-            {/* <div className="absolute inset-0 bg-bg/35" /> */}
           </motion.div>
         )}
       </AnimatePresence>
@@ -104,7 +110,7 @@ export default function BestStuff({ topProjects }: Props) {
             style={COVER_POSITIONS[activeIdx]}
           >
             <MediaAsset
-              src={active.hover_asset}
+              src={coverSrc}
               className="h-full w-full object-cover"
             />
           </motion.div>
