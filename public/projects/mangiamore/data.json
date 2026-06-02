@@ -1,0 +1,12 @@
+{
+  "id": "mangiamore",
+  "titolo": "Mangiamore",
+  "is_top_3": true,
+  "descrizione_breve": "App d'incontri tra e ristoranti.",
+  "descrizione_dettagliata": "Mangiamore è un'app per trovare il ristorante giusto per te. Ricevi consigli personalizzati basati sulla tua posizione. Salva i tuoi preferiti, confrontali e decreta il vincitore, da solo o con amici!",
+  "link_prova": "https://mangiamore.vercel.app/",
+  "cover": "/projects/mangiamore/cover.jpg",
+  "video_landscape": "/projects/mangiamore/landscape.mp4",
+  "stack": ["Next.js", "Tailwind CSS", "Google Stitch", "Claude Code"],
+  "gallery": []
+}
